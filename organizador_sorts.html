@@ -1,0 +1,446 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Organizador grafico - Algoritmos de ordenamiento</title>
+  <style>
+    :root {
+      --ink: #172033;
+      --muted: #64748b;
+      --paper: #f7f8fc;
+      --panel: #ffffff;
+      --line: #dbe3ef;
+      --bubble: #2563eb;
+      --bubble-soft: #eaf1ff;
+      --insertion: #8b5cf6;
+      --insertion-soft: #f2edff;
+      --selection: #ea580c;
+      --selection-soft: #fff1e7;
+      --green: #059669;
+      --green-soft: #e8f7f1;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: "Segoe UI", Arial, sans-serif;
+      color: var(--ink);
+      background:
+        radial-gradient(circle at 10% 10%, #edf5ff 0, transparent 24rem),
+        radial-gradient(circle at 95% 20%, #fff2e7 0, transparent 22rem),
+        var(--paper);
+      line-height: 1.55;
+    }
+    .shell { max-width: 1180px; margin: 0 auto; padding: 28px 20px 60px; }
+    header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 24px;
+      padding: 26px 28px;
+      border: 1px solid var(--line);
+      border-radius: 22px;
+      background: rgba(255,255,255,.94);
+      box-shadow: 0 12px 35px rgba(35,48,78,.08);
+    }
+    h1, h2, h3, p { margin-top: 0; }
+    h1 { margin-bottom: 6px; font-size: clamp(28px, 4vw, 44px); line-height: 1.12; }
+    h2 { font-size: 25px; margin-bottom: 16px; }
+    h3 { font-size: 18px; }
+    .subtitle { color: var(--muted); margin: 0; }
+    .badge {
+      min-width: 170px;
+      text-align: center;
+      border: 2px dashed #f0a46f;
+      border-radius: 16px;
+      padding: 12px;
+      color: #9a3412;
+      background: var(--selection-soft);
+      font-weight: 800;
+    }
+    nav {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin: 18px 0;
+    }
+    nav a {
+      color: var(--ink);
+      text-decoration: none;
+      background: var(--panel);
+      border: 1px solid var(--line);
+      border-radius: 999px;
+      padding: 8px 13px;
+      font-weight: 700;
+      font-size: 14px;
+    }
+    section {
+      background: var(--panel);
+      border: 1px solid var(--line);
+      border-radius: 20px;
+      padding: 24px;
+      margin-top: 18px;
+      box-shadow: 0 8px 24px rgba(35,48,78,.055);
+    }
+    .map {
+      display: grid;
+      grid-template-columns: 180px repeat(3, 1fr);
+      align-items: stretch;
+      gap: 12px;
+    }
+    .root {
+      display: grid;
+      place-items: center;
+      text-align: center;
+      border-radius: 18px;
+      background: var(--ink);
+      color: white;
+      font-weight: 800;
+      min-height: 180px;
+      border: 3px solid #fff;
+      box-shadow: 0 0 0 2px var(--ink);
+    }
+    .node {
+      border-radius: 18px;
+      padding: 18px;
+      border: 1px solid var(--line);
+    }
+    .node strong { display: block; margin-bottom: 8px; }
+    .bubble-node { background: var(--bubble-soft); border-top: 5px solid var(--bubble); }
+    .insertion-node { background: var(--insertion-soft); border-top: 5px solid var(--insertion); }
+    .selection-node { background: var(--selection-soft); border-top: 5px solid var(--selection); }
+    .mini { color: var(--muted); font-size: 13px; }
+    .table-wrap { overflow-x: auto; }
+    table { width: 100%; border-collapse: collapse; min-width: 800px; }
+    th, td { padding: 13px 12px; border: 1px solid var(--line); text-align: left; vertical-align: top; }
+    th { background: #eef3fa; }
+    td:first-child { font-weight: 800; }
+    .bubble-row { border-left: 5px solid var(--bubble); }
+    .insertion-row { border-left: 5px solid var(--insertion); }
+    .selection-row { border-left: 5px solid var(--selection); }
+    .formula { display: inline-block; font-family: Consolas, monospace; background: #eef2f7; border-radius: 7px; padding: 2px 6px; }
+    .diagram {
+      display: grid;
+      grid-template-columns: repeat(6, 1fr);
+      gap: 8px;
+      margin: 16px 0;
+    }
+    .cell {
+      min-height: 78px;
+      display: grid;
+      place-items: center;
+      border: 2px solid var(--line);
+      border-radius: 12px;
+      background: #fff;
+      font-size: 24px;
+      font-weight: 800;
+      transition: .25s;
+    }
+    .cell.min { background: var(--selection-soft); border-color: var(--selection); }
+    .cell.position { background: var(--bubble-soft); border-color: var(--bubble); }
+    .cell.sorted { background: var(--green-soft); border-color: var(--green); color: #047857; }
+    .pass-row {
+      display: grid;
+      grid-template-columns: 82px 1fr;
+      align-items: center;
+      gap: 10px;
+      margin: 9px 0;
+    }
+    .pass-label { font-weight: 800; color: var(--selection); }
+    .pass {
+      display: flex;
+      gap: 7px;
+      overflow-x: auto;
+      padding-bottom: 3px;
+    }
+    .pass span {
+      min-width: 54px;
+      height: 44px;
+      display: grid;
+      place-items: center;
+      border-radius: 9px;
+      border: 1px solid var(--line);
+      background: #fff;
+      font-weight: 800;
+    }
+    .pass span.done { background: var(--green-soft); border-color: var(--green); }
+    .pass span.active { background: var(--selection-soft); border-color: var(--selection); }
+    .callout {
+      border-radius: 14px;
+      border-left: 6px solid var(--selection);
+      background: #fffaf6;
+      padding: 15px 18px;
+    }
+    .steps { display: grid; grid-template-columns: repeat(2, 1fr); gap: 14px; }
+    .step {
+      border: 1px solid var(--line);
+      border-radius: 16px;
+      overflow: hidden;
+    }
+    .step-head {
+      display: flex;
+      gap: 12px;
+      align-items: center;
+      padding: 12px 14px;
+      background: #f8fafc;
+      border-bottom: 1px solid var(--line);
+    }
+    .number {
+      width: 34px;
+      height: 34px;
+      flex: 0 0 34px;
+      display: grid;
+      place-items: center;
+      border-radius: 50%;
+      background: var(--ink);
+      color: white;
+      font-weight: 800;
+    }
+    .step p, .step pre { margin: 12px 14px; }
+    pre {
+      background: #111827;
+      color: #e5edf7;
+      border-radius: 10px;
+      padding: 12px;
+      overflow-x: auto;
+      font-size: 12.5px;
+      line-height: 1.45;
+    }
+    code { font-family: Consolas, "Courier New", monospace; }
+    .green { color: #047857; font-weight: 800; }
+    .orange { color: #c2410c; font-weight: 800; }
+    .concept-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; }
+    .concept {
+      padding: 15px;
+      border-radius: 14px;
+      border: 1px solid var(--line);
+    }
+    .concept code { display: block; margin-top: 8px; color: #334155; }
+    @media (max-width: 850px) {
+      header { align-items: flex-start; }
+      .map { grid-template-columns: 1fr; }
+      .root { min-height: 92px; }
+      .steps, .concept-grid { grid-template-columns: 1fr; }
+      .diagram { grid-template-columns: repeat(3, 1fr); }
+    }
+  </style>
+</head>
+<body>
+  <main class="shell">
+    <header>
+      <div>
+        <h1>Ordenamiento en Java</h1>
+        <p class="subtitle">Organizador grafico de Bubble Sort optimizado, Insertion Sort y Selection Sort</p>
+      </div>
+      <div class="badge">EDA · Unidad 3<br>3 algoritmos · 1 objetivo</div>
+    </header>
+
+    <nav aria-label="Secciones">
+      <a href="#mapa">Mapa</a>
+      <a href="#comparacion">Comparacion</a>
+      <a href="#selection">Pasadas de Selection</a>
+      <a href="#codigo">Codigo guiado</a>
+    </nav>
+
+    <section id="mapa">
+      <h2>1. Mapa conceptual</h2>
+      <div class="map">
+        <div class="root">ORDENAR UN<br>ARREGLO</div>
+        <article class="node bubble-node">
+          <strong>Bubble Sort optimizado</strong>
+          Compara vecinos y los intercambia si estan invertidos.
+          <p class="mini">El mayor elemento "burbujea" al final en cada pasada.</p>
+        </article>
+        <article class="node insertion-node">
+          <strong>Insertion Sort</strong>
+          Toma una clave y la inserta en la zona ya ordenada.
+          <p class="mini">Desplaza elementos mayores hacia la derecha.</p>
+        </article>
+        <article class="node selection-node">
+          <strong>Selection Sort</strong>
+          Busca el minimo restante y lo coloca al inicio de esa parte.
+          <p class="mini">Pocos intercambios; comparaciones constantes.</p>
+        </article>
+      </div>
+    </section>
+
+    <section id="comparacion">
+      <h2>2. Cuadro comparativo</h2>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Algoritmo</th>
+              <th>Comparaciones</th>
+              <th>Intercambios / desplazamientos</th>
+              <th>Mejor caso</th>
+              <th>Peor caso</th>
+              <th>Estabilidad</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr class="bubble-row">
+              <td>Bubble Sort optimizado</td>
+              <td>Mejor: <span class="formula">n - 1</span><br>Peor: <span class="formula">n(n-1)/2</span></td>
+              <td>Hasta <span class="formula">n(n-1)/2</span> intercambios</td>
+              <td>Ya ordenado: menos trabajo gracias a <code>huboIntercambio</code>.</td>
+              <td><span class="formula">O(n²)</span>, inversamente ordenado.</td>
+              <td>Si; los vecinos iguales no se intercambian.</td>
+            </tr>
+            <tr class="insertion-row">
+              <td>Insertion Sort</td>
+              <td>Mejor: <span class="formula">n - 1</span><br>Peor: <span class="formula">n(n-1)/2</span></td>
+              <td>Hasta <span class="formula">n(n-1)/2</span> desplazamientos</td>
+              <td><span class="formula">O(n)</span>; recorre sin desplazar.</td>
+              <td><span class="formula">O(n²)</span>; desplaza toda la parte izquierda.</td>
+              <td><strong>Si</strong>; no cambia el orden relativo de iguales.</td>
+            </tr>
+            <tr class="selection-row">
+              <td>Selection Sort</td>
+              <td>Siempre <span class="formula">n(n-1)/2</span></td>
+              <td>Como maximo <span class="formula">n - 1</span> intercambios</td>
+              <td>Igual que el peor para comparaciones: <span class="formula">O(n²)</span>.</td>
+              <td><span class="formula">O(n²)</span>, sin importar el orden.</td>
+              <td>Generalmente no estable al intercambiar elementos distantes.</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <section id="selection">
+      <h2>3. Selection Sort: mapa visual de pasadas</h2>
+      <p>Ejemplo: <strong>[8, 3, 5, 1, 9, 2]</strong>. En cada pasada se busca un minimo; se realiza solo un intercambio si hace falta.</p>
+
+      <div class="diagram" aria-label="Ejemplo final ordenado">
+        <div class="cell sorted">1</div>
+        <div class="cell sorted">2</div>
+        <div class="cell sorted">3</div>
+        <div class="cell sorted">5</div>
+        <div class="cell sorted">8</div>
+        <div class="cell sorted">9</div>
+      </div>
+
+      <div class="pass-row">
+        <div class="pass-label">Pasada i=0</div>
+        <div class="pass"><span class="done">1</span><span>3</span><span>5</span><span>8</span><span>9</span><span>2</span></div>
+      </div>
+      <div class="pass-row">
+        <div class="pass-label">Pasada i=1</div>
+        <div class="pass"><span class="done">1</span><span class="done">2</span><span>5</span><span>8</span><span>9</span><span>3</span></div>
+      </div>
+      <div class="pass-row">
+        <div class="pass-label">Pasada i=2</div>
+        <div class="pass"><span class="done">1</span><span class="done">2</span><span class="done">3</span><span>8</span><span>9</span><span>5</span></div>
+      </div>
+      <div class="pass-row">
+        <div class="pass-label">Pasada i=3</div>
+        <div class="pass"><span class="done">1</span><span class="done">2</span><span class="done">3</span><span class="done">5</span><span>9</span><span>8</span></div>
+      </div>
+      <div class="pass-row">
+        <div class="pass-label">Pasada i=4</div>
+        <div class="pass"><span class="done">1</span><span class="done">2</span><span class="done">3</span><span class="done">5</span><span class="done">8</span><span class="done">9</span></div>
+      </div>
+
+      <div class="callout">
+        <h3>¿Por que como maximo hay n - 1 intercambios?</h3>
+        <p>El bucle externo ejecuta <strong>n - 1 pasadas</strong>. En cada pasada el codigo puede realizar <strong>como mucho un solo intercambio</strong>, y solo si <code>indiceMin != i</code>. Por eso el limite es <span class="formula">(n - 1) × 1 = n - 1</span>. Aun si el arreglo ya esta ordenado, no hay intercambios; solo comparaciones.</p>
+        <p>Este ejemplo tiene <strong>15 comparaciones</strong> (<span class="formula">6×5/2</span>) y puede llegar a <strong>5 intercambios</strong>.</p>
+      </div>
+    </section>
+
+    <section id="codigo">
+      <h2>4. Explicacion guiada del codigo fuente</h2>
+      <div class="steps">
+        <article class="step">
+          <div class="step-head"><span class="number">1</span><strong>SelectionSort: copia segura</strong></div>
+          <pre><code>int[] datos = Arrays.copyOf(original, original.length);</code></pre>
+          <p>Crea una copia. El arreglo recibido no se modifica; el resultado se devuelve dentro de <code>MetricasOrdenamiento</code>.</p>
+        </article>
+
+        <article class="step">
+          <div class="step-head"><span class="number">2</span><strong>Selecciona la posicion i</strong></div>
+          <pre><code>for (int i = 0; i &lt; datos.length - 1; i++) {
+    int indiceMin = i;</code></pre>
+          <p><code>i</code> es la posicion que debe recibir el siguiente minimo. Antes de comparar, se supone que la posicion <code>i</code> contiene ese minimo.</p>
+        </article>
+
+        <article class="step">
+          <div class="step-head"><span class="number">3</span><strong>Busca el minimo</strong></div>
+          <pre><code>for (int j = i + 1; j &lt; datos.length; j++) {
+    comparaciones++;
+    if (datos[j] &lt; datos[indiceMin]) {
+        indiceMin = j;
+    }
+}</code></pre>
+          <p>Compara todos los elementos restantes y guarda el indice del menor. No mueve elementos todavia.</p>
+        </article>
+
+        <article class="step">
+          <div class="step-head"><span class="number">4</span><strong>Intercambia una sola vez</strong></div>
+          <pre><code>if (indiceMin != i) {
+    int temp = datos[i];
+    datos[i] = datos[indiceMin];
+    datos[indiceMin] = temp;
+    intercambios++;
+}</code></pre>
+          <p>Solo se intercambia si el minimo no estaba ya en su posicion. Esta condicion puede ahorrar movimientos en arreglos parcialmente ordenados.</p>
+        </article>
+
+        <article class="step">
+          <div class="step-head"><span class="number">5</span><strong>Bubble: detencion anticipada</strong></div>
+          <pre><code>boolean huboIntercambio = false;
+// Comparar vecinos...
+if (!huboIntercambio) break;</code></pre>
+          <p>La optimizacion evita pasadas innecesarias si una pasada no produce cambios. Es util para el mejor caso de un arreglo ya ordenado.</p>
+        </article>
+
+        <article class="step">
+          <div class="step-head"><span class="number">6</span><strong>Insertion: clave y desplazamientos</strong></div>
+          <pre><code>int clave = datos[i];
+while (j &gt;= 0 &amp;&amp; datos[j] &gt; clave) {
+    datos[j + 1] = datos[j];
+    desplazamientos++;
+    j--;
+}</code></pre>
+          <p>La clave se conserva mientras los elementos mayores se desplazan a la derecha. Al salir del while, la clave se inserta en <code>j + 1</code>.</p>
+        </article>
+      </div>
+
+      <h2 style="margin-top:24px">5. Aplicacion sobre objetos</h2>
+      <div class="concept-grid">
+        <article class="concept">
+          <strong>OrdenadorObjetosSelection</strong>
+          Copia el arreglo de <code>ProductoTienda[]</code> para no alterar el catalogo original.
+        </article>
+        <article class="concept">
+          <strong>Criterio de comparacion</strong>
+          <code>datos[j].getPrecio() &lt; datos[indiceMin].getPrecio()</code>
+          Busca el menor precio, no el codigo ni el nombre.
+        </article>
+        <article class="concept">
+          <strong>Intercambio de objetos</strong>
+          <code>ProductoTienda temp = datos[i];</code>
+          Mueve referencias completas: cada producto conserva codigo, nombre y precio.
+        </article>
+      </div>
+
+      <h2 style="margin-top:24px">6. Flujo completo del programa Main</h2>
+      <pre><code>Main
+  |
+  +-- BubbleSortOptimizado.ordenar(datos)
+  |     \-- MetricasOrdenamiento(datosOrdenados, comparaciones, intercambios)
+  |
+  +-- InsertionSort.ordenar(datos)
+  |     \-- MetricasOrdenamiento(datosOrdenados, comparaciones, desplazamientos)
+  |
+  +-- SelectionSort.ordenar(datos)
+  |     \-- MetricasOrdenamiento(datosOrdenados, comparaciones, intercambios)
+  |
+  +-- OrdenadorObjetosSelection.ordenarPorPrecio(catalogo)
+        \-- ProductoTienda[] ordenado de menor a mayor precio</code></pre>
+      <p class="mini">Principio comun: trabajar sobre una copia y dejar a <code>MetricasOrdenamiento</code> la informacion de resultados para los arreglos primitivos.</p>
+    </section>
+  </main>
+</body>
+</html>
